@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>台北涼適移動規劃</title>
+    <meta
+      name="description"
+      content="從自己的定位或拖曳起點出發，點選地圖設定下一個目的地，找出最適合中途休息的台北市涼適點。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Case B · Heat Adaptation Demo</p>
+          <h1>台北涼適移動規劃</h1>
+          <p class="intro">
+            先取得你的起點，再直接在地圖上點選「下一個點」。系統會用固定、可解釋的規則，推薦最適合當作中繼休息站的 3 個台北涼適點。
+          </p>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <strong id="dataset-count">--</strong>
+            <span>筆涼適點</span>
+          </div>
+          <div class="metric-card">
+            <strong>500m</strong>
+            <span>走廊寬度</span>
+          </div>
+          <div class="metric-card">
+            <strong>Top 3</strong>
+            <span>候選結果</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="sidebar">
+          <section class="panel">
+            <h2>使用方式</h2>
+            <ol class="compact-list">
+              <li>先按「使用目前定位」，或直接拖曳起點。</li>
+              <li>在地圖上點一下，建立終點。</li>
+              <li>系統會自動算出最適合的 3 個中繼涼適點。</li>
+            </ol>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <h2>控制列</h2>
+              <span id="location-status" class="status-chip">尚未定位</span>
+            </div>
+            <div class="button-row">
+              <button id="locate-me" class="primary-button" type="button">使用目前定位</button>
+              <button id="reset-map" class="ghost-button" type="button">重設台北中心</button>
+            </div>
+            <p class="muted" id="mode-summary">
+              尚未設定終點。請點地圖選擇下一個目的地。
+            </p>
+          </section>
+
+          <section class="panel">
+            <h2>固定排序規則</h2>
+            <ul class="compact-list">
+              <li>先篩走廊內候選點：投影在線段內且離走廊 ≤ 500m。</li>
+              <li>室內 +2，冷氣 +3 / 部分冷氣 +1，飲水 +2，座位 +1。</li>
+              <li>繞行距離過多時會扣分。</li>
+              <li>若走廊內無候選，改看終點 700m 內的高分點。</li>
+            </ul>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <h2>推薦結果</h2>
+              <span id="result-mode" class="mode-chip">等待終點</span>
+            </div>
+            <div id="route-summary" class="summary-card muted">
+              設定終點後，這裡會顯示推薦中繼點、分數與導航連結。
+            </div>
+            <div id="result-list" class="result-list"></div>
+          </section>
+
+          <section class="panel">
+            <h2>資料來源</h2>
+            <ul class="compact-list">
+              <li>
+                原始資料：
+                <a href="./data/raw/%E8%87%BA%E5%8C%97%E5%B8%82%E6%B6%BC%E9%81%A9%E9%BB%9E%E8%B3%87%E8%A8%8A%E8%A1%A8.csv" target="_blank" rel="noreferrer">
+                  臺北市涼適點資訊表.csv
+                </a>
+              </li>
+              <li>
+                處理後資料：
+                <a href="./data/processed/taipei_cool_spots.geojson" target="_blank" rel="noreferrer">
+                  taipei_cool_spots.geojson
+                </a>
+              </li>
+              <li>
+                整理筆記：
+                <a href="./data/notes/data_prep_notes.md" target="_blank" rel="noreferrer">
+                  data_prep_notes.md
+                </a>
+              </li>
+            </ul>
+          </section>
+        </section>
+
+        <section class="map-section">
+          <div id="map" aria-label="台北涼適移動規劃地圖"></div>
+          <div class="map-overlay">
+            <div class="overlay-card">
+              <strong>圖例</strong>
+              <div class="legend-row">
+                <span class="legend legend-origin"></span>
+                <span>起點</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend legend-destination"></span>
+                <span>終點</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend legend-best"></span>
+                <span>最佳中繼點</span>
+              </div>
+              <div class="legend-row">
+                <span class="legend legend-other"></span>
+                <span>其餘候選</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
